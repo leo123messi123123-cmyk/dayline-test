@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight, CircleAlert, LoaderCircle, Newspaper, RefreshCw, SlidersHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { rankNews, signed, topicIds, topics, topicWeights, type Article, type Feed, type Reactions, type Topic } from './news';
+
+const topicStyles = { tech: 'sage', science: 'violet', nature: 'sage', culture: 'gold', sport: 'rose' };
+
+export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: {
+    interests: Topic[]; reactions: Reactions; onVote: (article: Article, vote: 1 | -1) => void; onReset: () => void; onProfile: () => void;
+}) {
+    const [feed, setFeed] = useState<Feed | null>(null);
+    const [pending, setPending] = useState(true);
+    const [error, setError] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const [pageSize, setPageSize] = useState(6);
+    const [announcement, setAnnouncement] = useState('');
+    const weights = topicWeights(reactions);
+    const hasReactions = Object.keys(reactions).length > 0;
+    const articles = rankNews(feed?.articles ?? [], interests, reactions, Date.now());
+    const degradedSources = feed?.sources.filter(source => source.state !== 'live') ?? [];
+    const sourceStatus = { live: 'В эфире', cached: 'Последняя успешная загрузка', snapshot: 'Архивный снимок', unavailable: 'Данных нет' };
+
+    useEffect(() => {
+        const abort = new AbortController();
+        setPending(true);
+        setError(false);
+        async function load() {
+            try {
+                const response = await fetch('/api/news', { signal: abort.signal, headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('News request failed');
+                const data = await response.json() as Feed;
+                if (!abort.signal.aborted) setFeed(data);
+            } catch {
+                if (!abort.signal.aborted) setError(true);
+            } finally {
+                if (!abort.signal.aborted) setPending(false);
+            }
+        }
+        void load();
+        return () => abort.abort();
+    }, [attempt]);
+
+    function vote(article: Article, value: 1 | -1) {
+        const cleared = reactions[article.id]?.vote === value;
+        onVote(article, value);
+        setAnnouncement(cleared ? 'Оценка снята. Порядок ленты пересчитан.' :
+            `Оценка «${value === 1 ? 'Интересно' : 'Не интересно'}» сохранена. Порядок ленты пересчитан.`);
+    }
+
+    return <section className="card news" id="news" aria-labelledby="news-title">
+        <div className="card-heading">
+            <div className="section-icon sage"><Newspaper size={19} /></div>
+            <h2 id="news-title">Новости для вас</h2>
+            <button type="button" className="text-button reload" onClick={() => setAttempt(value => value + 1)}
+                disabled={pending}><RefreshCw size={15} className={pending ? 'spin' : ''} /><span>Обновить</span></button>
+        </div>
+        <div className="news-intro">
+            <p>{interests.length ? 'Ваши интересы: ' + interests.map(topic => topics[topic]).join(', ') : 'Добавьте интересы, чтобы настроить порядок новостей.'}</p>
+            <button type="button" className="text-button" onClick={onProfile}>Изменить интересы <ArrowUpRight size={14} /></button>
+        </div>
+        <details className="adaptation">
+            <summary><SlidersHorizontal size={16} /> Как устроена подборка <ArrowDown size={14} className="summary-arrow" /></summary>
+            <p>Интерес даёт +6, свежесть — от 0 до +3. Каждая оценка меняет вес темы на ±2 в пределах от −6 до +6, а оценённой новости даёт ещё ±8.</p>
+            <div className="weights">{topicIds.map(topic => <span key={topic} className={topicStyles[topic]}>{topics[topic]} <strong>{signed(weights[topic])}</strong></span>)}</div>
+            {hasReactions ? <details className="vote-history">
+                <summary>Сигналы адаптации · {Object.keys(reactions).length}</summary>
+                <ul>{Object.entries(reactions).reverse().map(([id, reaction]) =>
+                    <li key={id}><strong>{signed(reaction.vote * 2)}</strong> {topics[reaction.topic]} · {reaction.title}</li>)}</ul>
+            </details> : <p>Пока оценок нет, вес каждой темы равен нулю.</p>}
+            <button type="button" className="button quiet reset" disabled={!hasReactions} onClick={() => {
+                onReset();
+                setAnnouncement('Оценки сброшены, веса тем снова равны нулю.');
+            }}>Сбросить адаптацию</button>
+        </details>
+        <p className="sr-only" aria-live="polite">{announcement}</p>
+
+        {pending && <p className="news-status" role="status"><LoaderCircle size={16} className="spin" /> Загружаем новостные ленты…</p>}
+        {error && <p className="news-status warning" role="alert"><CircleAlert size={16} /> Не удалось загрузить ленту. {feed ? 'Показана последняя полученная подборка.' : 'Нажмите «Обновить», чтобы попробовать снова.'}</p>}
+        {feed && (feed.mode === 'snapshot' || degradedSources.length > 0) && <div className="news-status warning">
+            <CircleAlert size={16} />
+            <span>{feed.mode === 'snapshot' ? 'Архивный режим. Показаны реальные публикации из сохранённого снимка.' :
+                `Не удалось обновить ${degradedSources.length} из ${feed.sources.length} лент. Где есть данные, показаны сохранённые публикации.`}</span>
+        </div>}
+        {feed && <details className="feed-sources">
+            <summary>Состояние источников</summary>
+            <ul>{feed.sources.map(source => <li key={source.id}>
+                {source.name} · {topics[source.topic]} — {sourceStatus[source.state]}
+                {source.fetchedAt && <span> · {new Date(source.fetchedAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</span>}
+            </li>)}</ul>
+        </details>}
+        {!pending && !error && articles.length === 0 && <div className="empty small"><strong>Публикаций пока нет</strong><p>Попробуйте обновить ленту позже.</p></div>}
+
+        <div className="news-list">{articles.slice(0, pageSize).map(article => <article className="news-item" key={article.id}>
+            <div className="news-meta">
+                <span className={`tag ${topicStyles[article.topic]}`}>{topics[article.topic]}</span>
+                <span>{article.source}</span><span className="meta-dot" aria-hidden="true">·</span>
+                <time dateTime={article.publishedAt}>{new Date(article.published).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+                {article.lang === 'en' && <span className="news-lang" aria-label="На английском">EN</span>}
+                {article.origin !== 'live' && <span className="news-lang">{article.origin === 'snapshot' ? 'Архив' : 'Кэш'}</span>}
+            </div>
+            <h3 lang={article.lang}><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title} <ArrowUpRight size={15} aria-hidden="true" /></a></h3>
+            <div className="article-actions">
+                <details className="why">
+                    <summary>Почему здесь? <strong>{signed(article.score)}</strong></summary>
+                    <p>Свежесть {signed(article.freshness)} · интерес {signed(article.interest)} · оценки темы {signed(article.adaptation)} · ваша оценка {signed(article.reaction)}</p>
+                </details>
+                <div className="votes">
+                    <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === 1} onClick={() => vote(article, 1)}><ThumbsUp size={15} /> Интересно</button>
+                    <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === -1} onClick={() => vote(article, -1)}><ThumbsDown size={15} /> Не интересно</button>
+                </div>
+            </div>
+        </article>)}</div>
+        {articles.length > pageSize && <button type="button" className="button quiet more-news" onClick={() => setPageSize(value => value + 6)}>Показать ещё новости <ArrowDown size={15} /></button>}
+    </section>;
+}

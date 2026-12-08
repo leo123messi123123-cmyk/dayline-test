@@ -1,0 +1,375 @@
+{
+  "capturedAt": "2026-12-08T15:09:32+00:00",
+  "sources": {
+    "habr": [
+      {
+        "id": "9dc40423b9973d3c485d55fea5fa08ae7e11526172134247cce074b5aea9d1d0",
+        "title": "Что изменилось в 1С для склада, производства, бухгалтерии и кассы",
+        "url": "https://habr.com/ru/companies/infostart/articles/1117556/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T15:07:02+00:00"
+      },
+      {
+        "id": "2840798877a50fe1e901b73428663f761e2f65d394d9b1a3aeafcceb828ebe6b",
+        "title": "ИИ-агент и Vaultwarden: почему я отказался от bw serve и как отучил MCP-сервер Bitwarden зависать",
+        "url": "https://habr.com/ru/articles/1117554/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T15:05:19+00:00"
+      },
+      {
+        "id": "2e3e080d0913aa2d3ffabfef89be3b5332ee8bff78a88f69aebc790586cea498",
+        "title": "Релиз дистрибутива для съёмных носителей MiniOS 6.0",
+        "url": "https://habr.com/ru/articles/1117208/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T15:02:39+00:00"
+      },
+      {
+        "id": "8c215187dbff0568689e5318794026c26cdc8a264c867ec7121b84f6287e38e5",
+        "title": "Свой флоу для Claude Code: спека, TDD, ревью с проверкой находок. И почему он дороже, чем хотелось",
+        "url": "https://habr.com/ru/articles/1117546/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T15:01:25+00:00"
+      },
+      {
+        "id": "72425467aee172ce067d4d9d862f8a2bc0e4434366374cf9338b085f1a7672fc",
+        "title": "Viwoods представила два E Ink-планшета на Android 16 — AiPaper Pro и AiPaper Go",
+        "url": "https://habr.com/ru/companies/selectel/articles/1117386/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T15:00:18+00:00"
+      },
+      {
+        "id": "10f503a98e3e1b3942d4a1913692c81d9ef8e32b9fc061d7a50e6a4e8003862f",
+        "title": "109 тэйков про AI и мир, который уже начал переваривать сам себя",
+        "url": "https://habr.com/ru/articles/1117548/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T14:49:28+00:00"
+      },
+      {
+        "id": "a3eeb8ee31714ef9163aec07e817e5dcbb80c114fa10f14e5b1fc11c5eb4832f",
+        "title": "Фильтр для воды: границы возможностей и нужно ли их щупать в домашних условиях",
+        "url": "https://habr.com/ru/companies/aquaphor/articles/1111990/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T14:46:35+00:00"
+      },
+      {
+        "id": "fbfb14f3f187f6dc9fd5e653267bcbfadef4317bf184a53de9fd9f21ce737582",
+        "title": "Типы данных в Go",
+        "url": "https://habr.com/ru/articles/1117544/",
+        "source": "Хабр",
+        "topic": "tech",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T14:45:13+00:00"
+      }
+    ],
+    "nplus": [
+      {
+        "id": "14d9acad9507f35e3d0f75a6a075b44dcb984ff098d53b7fc8971922e95cfb01",
+        "title": "Физики зарегистрировали электронный захват в теллуре-123",
+        "url": "https://nplus1.ru/news/2026/12/08/cuore-te123",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T14:11:00+00:00"
+      },
+      {
+        "id": "83f15baafe87c286c3957d32fccc2e80e6844b21c775540e18e055978022a05b",
+        "title": "Положение на боку после анестезии снизило частоту и тяжесть гипоксемии у детей",
+        "url": "https://nplus1.ru/news/2026/12/08/lateral-supine-positioning",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T13:44:00+00:00"
+      },
+      {
+        "id": "a49596f61c2e17bcc0be4755bc031aa98d1e2ab9444d63b06f9ace520109c94a",
+        "title": "Число людей с больной спиной во всем мире выросло на одну Москву за три года",
+        "url": "https://nplus1.ru/news/2026/12/08/back-pain-burden",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T11:58:00+00:00"
+      },
+      {
+        "id": "8c7e32a093eb81ff130d74f8140d8fc4c6989a2176f3531c1101fa29f61a17a2",
+        "title": "Ингибиторы интерлейкина-6 заподозрили в повышении риска серьезных сердечно-сосудистых событий",
+        "url": "https://nplus1.ru/news/2026/12/08/rheumatoid-arthritis-mace",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T11:06:00+00:00"
+      },
+      {
+        "id": "4711c155f0e8417e18a321fdffd25b4b5fba6e4a71c35999dd1978bb281c8842",
+        "title": "Цзунцзы пролежали в гробнице больше 900 лет",
+        "url": "https://nplus1.ru/news/2026/12/08/zongzi",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T09:47:00+00:00"
+      },
+      {
+        "id": "6f903d353d4c3a16b873db1fe82013ebf38aba0cbb8ad980cfd07fbf8abbdcb4",
+        "title": "Косметическая склеротерапия привела к слепоте у британки",
+        "url": "https://nplus1.ru/news/2026/12/08/cosmetic-blindness",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T08:54:00+00:00"
+      },
+      {
+        "id": "fbed2d34d9f61c0fd628dd46d98b1ca6aceb96019306a1588e6123e8a9d26a4c",
+        "title": "Физики увидели отражение инфракрасного света во времени",
+        "url": "https://nplus1.ru/news/2026/12/08/time-reflection-of-light",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T08:48:00+00:00"
+      },
+      {
+        "id": "dc4902f06c95209d9c736c8564efea9298db0fe3a65a1e01e515a5db34433389",
+        "title": "Кормление глубоководного удильщика впервые запечатлели на видео",
+        "url": "https://nplus1.ru/news/2026/12/08/melanocetus-johnsonii",
+        "source": "N + 1",
+        "topic": "science",
+        "lang": "ru",
+        "publishedAt": "2026-12-08T08:22:00+00:00"
+      }
+    ],
+    "guardian": [
+      {
+        "id": "08fdbf33cbdf0e10c163ccfc70941ef2eeb7a29ed40e7c95f7546676b1f5d4f2",
+        "title": "Government failing to protect homes in England from chronic flooding, green groups say",
+        "url": "https://www.theguardian.com/environment/2026/dec/08/government-failing-protect-homes-england-chronic-flooding-green-groups",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-08T00:01:44+00:00"
+      },
+      {
+        "id": "5b361196a384435ff38aacea5f6d561116b81e724dc936034c5323cc28579a00",
+        "title": "How Guy Fieri the wolf could revolutionize our understanding of animal elders",
+        "url": "https://www.theguardian.com/environment/2026/dec/07/guy-fieri-wolf-north-america-ageing-research",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-07T19:00:38+00:00"
+      },
+      {
+        "id": "776ef8b1b46276446e4b14e9a59cb7270032779778684ab3b8d3f431d8ae86b8",
+        "title": "100 experts wargamed climate breakdown. Here's what happened",
+        "url": "https://www.theguardian.com/science/video/2026/dec/08/100-experts-wargamed-climate-breakdown-heres-what-happened",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-08T12:25:30+00:00"
+      },
+      {
+        "id": "b192f25ece40591713138f4e28400ac83f8c1c7bb1f8608b871c527f24fff5ad",
+        "title": "‘Fishing is an art’: as catches dwindle in Cape Verde, a centuries-old craft is under threat",
+        "url": "https://www.theguardian.com/environment/2026/dec/08/cape-verde-fogo-artisanal-fishing-climate-shark",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-08T12:00:38+00:00"
+      },
+      {
+        "id": "7718ad2cc6083c049908437dd281c741fa3edb9251bf8ae3be2759cf046a1f83",
+        "title": "Country diary: Prehistoric impersonators at one of our newest nature reserves | Sara Hudston",
+        "url": "https://www.theguardian.com/environment/2026/dec/08/country-diary-prehistoric-impersonators-at-one-of-our-newest-nature-reserves",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-08T05:30:50+00:00"
+      },
+      {
+        "id": "e98d95d6aef16c3a322f7f2c439fe302cca9070ed23ed544507173d5a2c6f6a8",
+        "title": "Salmon-farming firms in Scotland accused of using legal ‘bullyboy tactics’",
+        "url": "https://www.theguardian.com/environment/2026/dec/07/salmon-fish-farming-multinationals-scotland-accused-using-legal-bullyboy-tactics",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-07T15:00:26+00:00"
+      },
+      {
+        "id": "d265b1c245b5b59ec26fe62410d8be7a4ad1a8ed8f320ad2e5631a93af5c7dc5",
+        "title": "Could wild beavers be reintroduced to a post-industrial landscape in Wigan?",
+        "url": "https://www.theguardian.com/environment/2026/dec/07/could-wild-beavers-be-reintroduced-to-a-post-industrial-landscape-in-wigan",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-07T06:00:15+00:00"
+      },
+      {
+        "id": "e21ef632c83e656111e1c5316dcf1aa7619b78b4254678d22632082d50749f9c",
+        "title": "The return of bartering – why are preppers stocking up on cigarettes and alcohol?",
+        "url": "https://www.theguardian.com/society/2026/dec/07/bartering-why-preppers-stocking-up-cigarettes-alcohol",
+        "source": "The Guardian",
+        "topic": "nature",
+        "lang": "en",
+        "publishedAt": "2026-12-07T17:29:10+00:00"
+      }
+    ],
+    "culture": [
+      {
+        "id": "2d507fe9cc97a9f1df6ebbc202f93050359c5f94328450e454ced31dc739b008",
+        "title": "A phallic gun and a stained dress: the salacious mystery behind this Gainsborough masterpiece",
+        "url": "https://www.theguardian.com/artanddesign/2026/dec/08/thomas-gainsborough-national-gallery-mr-and-mrs-andrews",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T11:52:56+00:00"
+      },
+      {
+        "id": "2200c92e734ea5635c0939b105d8786f1dd85745903ff634831d8b0ed50e1513",
+        "title": "‘Reagan can go to hell’: the riveting film revealing the fierce and furious side of archbishop Desmond Tutu",
+        "url": "https://www.theguardian.com/film/2026/dec/08/reagan-fierce-furious-archbishop-desmond-tutu-apartheid-south-africa",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T05:00:50+00:00"
+      },
+      {
+        "id": "58996a6861046bb0e528b31ca8a93acb503bbef1852c44e0e011d1497e712f6d",
+        "title": "‘Now it’s time for a singalong!’ Meghan’s surprisingly lovely Christmas radio show",
+        "url": "https://www.theguardian.com/tv-and-radio/2026/dec/07/royal-radio-meghans-perfect-christmas-playlist-warmed-the-airwaves-with-mostly-good-tunes",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-07T21:35:42+00:00"
+      },
+      {
+        "id": "d96c845a7e10a37484ee968625bb31c7d04088dec7a97a5706b7a94486e61f2e",
+        "title": "‘It’s part of a well-planned strategy to maximise time at the parks!’ Snuggle up for the ultimate festive romance, as Hallmark gets into bed with Disney",
+        "url": "https://www.theguardian.com/film/2026/dec/08/hallmark-disney-world-christmas-movie-product-placement-deranged",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T08:18:30+00:00"
+      },
+      {
+        "id": "e316d70ad75788d2fdb86f127434cb712514f93267c382328c319a3659735fe1",
+        "title": "Raise your voices - and your spirits: singing is for life not just for Christmas",
+        "url": "https://www.theguardian.com/music/2026/dec/08/singing-is-for-life-not-just-for-christmas-gareth-malone",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T13:36:02+00:00"
+      },
+      {
+        "id": "657e1aa32ab0cc32d1ab5d4707fdf7b7ddc9744a61e3954da7c401c6918efe63",
+        "title": "Evil Malania, Castle Brexit and a coachload of cockroaches: it’s our bumper trip to panto-land!",
+        "url": "https://www.theguardian.com/stage/2026/dec/08/panto-land-pantomimes-sleeping-beauty-and-the-beast",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T10:00:57+00:00"
+      },
+      {
+        "id": "3000cc1f3d7e7342f14243359757f3a7da2f96802036b7c7d21caa525bd88af3",
+        "title": "Only Murders in London review – back to its best. What a relief!",
+        "url": "https://www.theguardian.com/tv-and-radio/2026/dec/08/only-murders-in-london-review-disney-plus",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-08T08:00:53+00:00"
+      },
+      {
+        "id": "e18ff80b5576ad304882594acad641c4743f17d9ab3a2a26b5649b86763f1e9c",
+        "title": "NAZA | the official documentary",
+        "url": "https://www.theguardian.com/film/ng-interactive/2026/dec/07/naza-the-official-documentary",
+        "source": "The Guardian",
+        "topic": "culture",
+        "lang": "en",
+        "publishedAt": "2026-12-07T13:55:25+00:00"
+      }
+    ],
+    "sport": [
+      {
+        "id": "88bf5e2c45992eed93959c22ffa000aa78a33de7a6f6cfdefe7b0c5c1e0a6690",
+        "title": "Fury v Joshua: Award-winning boxing writer Donald McRae is answering your questions – live",
+        "url": "https://www.theguardian.com/sport/live/2026/dec/07/fury-v-joshua-put-your-questions-to-award-winning-boxing-writer-donald-mcrae",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T15:01:08+00:00"
+      },
+      {
+        "id": "d54119733ecdad614849899ab1fd16535b40be973ecd0d275592fb81f1856bb2",
+        "title": "David Squires on … protests and problems for Manchester’s mega-clubs",
+        "url": "https://www.theguardian.com/football/picture/2026/dec/08/david-squires-on-protests-problems-manchester-united-city-mega-clubs",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T11:23:13+00:00"
+      },
+      {
+        "id": "85bcd3bd4abca44ff710625c35456c312375f2f758e58ead4008b30ff79536c2",
+        "title": "The 100 best female footballers in the world 2026 – Nos 100-71",
+        "url": "https://www.theguardian.com/football/ng-interactive/2026/dec/08/the-100-best-female-footballers-in-the-world-2026",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T08:00:54+00:00"
+      },
+      {
+        "id": "a9e45253485c3e895eb4c5045de28bd1b940954917cfdec7a5fd6580a07e6495",
+        "title": "The Breakdown | Meet rugby’s 30-year-old rookie: how the sport transformed Tayo Akinbiyi’s life",
+        "url": "https://www.theguardian.com/sport/2026/dec/08/rugby-union-late-bloomer-how-sport-transformed-tayo-akinbiyi-the-breakdown",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T10:44:45+00:00"
+      },
+      {
+        "id": "f9343fa3e890c33b5edf854106466d5876c65e8af581776f68fb79327b7dad06",
+        "title": "Gukesh’s victory overshadowed by accusations of racist comments in Spanish broadcast",
+        "url": "https://www.theguardian.com/sport/2026/dec/08/chess-com-racism-gukesh-sindarov-world-chess-championship",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T13:55:21+00:00"
+      },
+      {
+        "id": "36c5f2896470d13b4c094687cd38739253ee3e0f975b6c39f8e0f220ccca6592",
+        "title": "Declan Rice commits long-term future to Arsenal by signing contract to 2031",
+        "url": "https://www.theguardian.com/football/2026/dec/08/declan-rice-contract-arsenal-champions-league-real-madrid",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T10:25:43+00:00"
+      },
+      {
+        "id": "17be61124bd8ea4d7a5e21790f736232e0ff95726336c16139834cedb23b19b5",
+        "title": "‘A place of joy became a place of war’: can the Abbasiyyin Stadium in Damascus be rebuilt?",
+        "url": "https://www.theguardian.com/football/2026/dec/08/abbasiyyin-stadium-damascus-syria-war",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-08T10:00:57+00:00"
+      },
+      {
+        "id": "a4850e177b0d7ceb187dd02eb94c5ec62557198ea1a4c74216fc2cd400ac027b",
+        "title": "F1 2026 awards: Kimi Antonelli was assured, aggressive and a revelation in Mercedes double",
+        "url": "https://www.theguardian.com/sport/2026/dec/07/f1-2026-awards-kimi-antonelli-was-assured-aggressive-and-a-revelation-in-mercedes-double",
+        "source": "The Guardian",
+        "topic": "sport",
+        "lang": "en",
+        "publishedAt": "2026-12-07T20:00:39+00:00"
+      }
+    ]
+  }
+}
