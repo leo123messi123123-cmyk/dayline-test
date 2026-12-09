@@ -17,6 +17,7 @@ export type Article = {
     topic: Topic;
     lang: 'ru' | 'en';
     publishedAt: string;
+    imageUrl?: string | null;
     origin: 'live' | 'cached' | 'snapshot';
 };
 

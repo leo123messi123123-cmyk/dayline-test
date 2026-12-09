@@ -72,3 +72,13 @@ AI помог собрать Laravel и React, спроектировать ин
 Запрос к встроенному инструменту генерации изображений:
 
 > Create an original photorealistic editorial photograph for the hero of a Russian daily planner web application. Wide landscape crop 3:2. Moody cozy morning workspace, beautifully arranged still life on dark moss green desktop with an open cream paper planner with blank pages, an unmarked olive ceramic coffee mug, a pen, and subtle leafy shadow. Warm golden early light, beautiful realistic texture, deep forest green and beige palette. Composition concentrates objects on middle right and has dark left edge, still clearly legible when clipped to a square. Quiet, sophisticated natural lifestyle editorial photography. No text, letters, logos, people or watermarks.
+
+## 5. Иллюстрированные карточки
+
+Пользователь попросил подготовить сайт для показа работодателю, отдельно улучшить гороскоп, Таро, кубик и добавить тематические изображения к новостям.
+
+> Хорошо бы их сделать красивыми карточками с хорошими картинками по смыслу. Сделай пожалуйста это и всё остальное оформи красиво
+
+> У трёх развлечений теперь отдельные иллюстрации и заметные карточки результата. В ленте есть крупная первая новость, а для остальных — карточки с обложками. Сейчас проверяю, что изображения издателей загружаются, а при сбое их заменяет иллюстрация темы.
+
+Для встроенной генерации были подготовлены три запроса. Для развлечений — три сцены с золотым месяцем, рубашкой карты Таро и кубиками. Для новостей — набор тематических обложек с технологиями, наукой, природой, культурой и спортом и второй набор с медициной, астрономией, биологией, разработкой, ИИ и физикой. Все изображения локальные, без надписей, и хранятся в `public/images/` в формате WebP. Подпись «Иллюстрация темы» отличает их от изображений из RSS.

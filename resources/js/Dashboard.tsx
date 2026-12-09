@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Dices, History, Plus, Stars, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, History, Plus, Sparkles, Sun, X } from 'lucide-react';
 import { asDate, dayKey, formatDay, horoscopeFor, isBirthDateValid, monthGrid, tarot, thoughtFor, weekdayLabels } from './calendar';
 import { topicIds, topics, type Topic } from './news';
 import { type DayActivity, type Habit } from './state';
@@ -135,8 +135,9 @@ export function Play({ day, sign, activity, onProfile, onDraw, onRoll }: {
 }) {
     const [rollCount, setRollCount] = useState(0);
     const [openDay, setOpenDay] = useState<string | null>(null);
-    const Die = activity.die ? diceFaces[activity.die - 1] : Dices;
+    const Die = activity.die ? diceFaces[activity.die - 1] : null;
     const card = activity.card === undefined ? undefined : tarot[activity.card];
+    const horoscopeOpen = Boolean(sign && openDay === day);
 
     return <section className="play card" id="play" aria-labelledby="play-title">
         <div className="card-heading">
@@ -145,29 +146,46 @@ export function Play({ day, sign, activity, onProfile, onDraw, onRoll }: {
             <span className="play-label">Для развлечения</span>
         </div>
         <figure className="thought">
-            <div><Sun size={16} /> Установка дня</div>
+            <figcaption><Sun size={16} /> Установка дня</figcaption>
             <blockquote>«{thoughtFor(day)}»</blockquote>
         </figure>
         <div className="play-grid">
             <section className="play-cell horoscope">
-                <span className="play-visual" aria-hidden="true"><Stars size={28} strokeWidth={1.5} /></span><h3>Гороскоп</h3>
-                <p>{sign ?? 'Укажите дату рождения'}</p>
-                {sign ? <button className="button quiet" aria-expanded={openDay === day}
-                    onClick={() => setOpenDay(openDay === day ? null : day)}>{openDay === day ? 'Свернуть' : 'Открыть'}</button>
-                    : <button className="button quiet" onClick={onProfile}>Настроить профиль</button>}
-                {sign && openDay === day && <p className="play-result">{horoscopeFor(day, sign)}</p>}
+                <img className="play-cover" src="/images/play-horoscope.webp" alt="" loading="lazy" decoding="async" />
+                <div className="play-body">
+                    <h3>Гороскоп</h3>
+                    <p>{sign ? `Прогноз на выбранный день · ${sign}` : 'Прогноз по знаку зодиака на выбранный день.'}</p>
+                    <div className="play-action">{sign
+                        ? <button className="button experience-button" aria-expanded={horoscopeOpen} aria-controls="horoscope-result"
+                            onClick={() => setOpenDay(horoscopeOpen ? null : day)}>{horoscopeOpen ? 'Свернуть' : 'Читать гороскоп'} <ArrowRight size={16} /></button>
+                        : <button className="button experience-button" onClick={onProfile}>Указать дату рождения <ArrowRight size={16} /></button>}</div>
+                    <div id="horoscope-result" hidden={!horoscopeOpen}>
+                        {sign && horoscopeOpen && <p className="play-result">{horoscopeFor(day, sign)}</p>}
+                    </div>
+                </div>
             </section>
             <section className="play-cell tarot">
-                <span className={card ? "play-visual tarot-visual revealed" : "play-visual tarot-visual"} aria-hidden="true"><Sparkles size={25} strokeWidth={1.5} /></span><h3>Карта Таро</h3>
-                <p>Одна карта на день</p>
-                <button className="button quiet" onClick={onDraw} disabled={Boolean(card)}>{card ? 'Карта вытянута' : 'Вытянуть карту'}</button>
-                <div aria-live="polite">{card && <p className="play-result"><strong>{card.name}</strong><br />{card.meaning}</p>}</div>
+                <img className="play-cover" src="/images/play-tarot.webp" alt="" loading="lazy" decoding="async" />
+                <div className="play-body">
+                    <h3>Карта дня</h3>
+                    <p>Одна карта Таро и вопрос для размышления.</p>
+                    {!card && <div className="play-action"><button className="button experience-button" onClick={onDraw}>Вытянуть карту <ArrowRight size={16} /></button></div>}
+                    <div aria-live="polite">{card && <div className="play-result tarot-result"><strong><Sparkles size={15} />{card.name}</strong><p>{card.meaning}</p></div>}</div>
+                </div>
             </section>
             <section className="play-cell dies">
-                <span className="play-visual die-visual" aria-hidden="true"><Die key={rollCount} className={rollCount > 0 && activity.die ? "die-rolled" : undefined} size={29} strokeWidth={1.6} /></span><h3>Кубик</h3>
-                <p>Бросайте сколько угодно</p>
-                <button className="button quiet" onClick={() => { setRollCount(value => value + 1); onRoll(); }}>{activity.die ? 'Бросить снова' : 'Бросить кубик'}</button>
-                <div aria-live="polite">{activity.die && <p className="play-result">Выпало <strong>{activity.die}</strong> из 6</p>}</div>
+                <img className="play-cover" src="/images/play-dice.webp" alt="" loading="lazy" decoding="async" />
+                <div className="play-body">
+                    <h3>Бросок кубика</h3>
+                    <p>Случайное число от одного до шести.</p>
+                    <div className="play-action"><button className="button experience-button" onClick={() => { setRollCount(value => value + 1); onRoll(); }}>
+                        {Die ? 'Бросить снова' : 'Бросить кубик'} <ArrowRight size={16} />
+                    </button></div>
+                    <div aria-live="polite">{Die && <div className="play-result dice-result">
+                        <Die key={rollCount} className={rollCount > 0 ? 'die-rolled' : undefined} size={29} strokeWidth={1.6} aria-hidden="true" />
+                        <strong>Выпало {activity.die} из 6</strong>
+                    </div>}</div>
+                </div>
             </section>
         </div>
     </section>;

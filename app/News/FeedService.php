@@ -6,6 +6,7 @@ use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use SimpleXMLElement;
 
 class FeedService
 {
@@ -100,6 +101,7 @@ class FeedService
                 'id' => $id, 'title' => mb_substr($title, 0, 360), 'url' => $url,
                 'source' => $source['name'], 'topic' => $source['topic'], 'lang' => $source['lang'],
                 'publishedAt' => gmdate(DATE_ATOM, $timestamp),
+                'imageUrl' => $this->imageUrl($item, $source['image_host'] ?? null),
             ];
 
             if (count($articles) === self::LIMIT) {
@@ -108,5 +110,43 @@ class FeedService
         }
 
         return array_values($articles);
+    }
+
+    private function imageUrl(SimpleXMLElement $item, ?string $host): ?string
+    {
+        if ($host === null) {
+            return null;
+        }
+
+        $candidates = [];
+        foreach ($item->children('http://search.yahoo.com/mrss/')->content as $media) {
+            $attributes = $media->attributes();
+            $candidates[] = [(string) $attributes['url'], (string) $attributes['type'], (int) $attributes['width']];
+        }
+        foreach ($item->enclosure as $media) {
+            $type = (string) $media['type'];
+            if (str_starts_with($type, 'image/')) {
+                $candidates[] = [(string) $media['url'], $type, 0];
+            }
+        }
+
+        $best = null;
+        $bestDistance = PHP_INT_MAX;
+        foreach ($candidates as [$url, $type, $width]) {
+            $parts = parse_url($url);
+            if (! filter_var($url, FILTER_VALIDATE_URL) || ($parts['scheme'] ?? '') !== 'https'
+                || ($parts['host'] ?? '') !== $host || isset($parts['user']) || isset($parts['pass'])
+                || isset($parts['port']) || ($type !== '' && ! str_starts_with($type, 'image/'))) {
+                continue;
+            }
+
+            $distance = $width > 0 ? abs($width - 700) : 1_000;
+            if ($distance < $bestDistance) {
+                $best = $url;
+                $bestDistance = $distance;
+            }
+        }
+
+        return $best;
     }
 }
