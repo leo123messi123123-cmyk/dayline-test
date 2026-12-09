@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, CircleAlert, LoaderCircle, Newspaper, RefreshCw, SlidersHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react';
-import { rankNews, signed, topicIds, topics, topicWeights, type Article, type Feed, type Reactions, type Topic } from './news';
+import { ArrowDown, ArrowUpRight, CircleAlert, Cpu, Dumbbell, FlaskConical, Leaf, LoaderCircle, Newspaper, Palette, RefreshCw, SlidersHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { rankNews, signed, topicIds, topics, topicWeights, withVote, type Article, type Feed, type Reactions, type Topic } from './news';
 
-const topicStyles = { tech: 'sage', science: 'violet', nature: 'sage', culture: 'gold', sport: 'rose' };
+const topicStyles = { tech: 'tech', science: 'violet', nature: 'sage', culture: 'gold', sport: 'rose' };
+const topicIcons = { tech: Cpu, science: FlaskConical, nature: Leaf, culture: Palette, sport: Dumbbell };
 
 export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: {
     interests: Topic[]; reactions: Reactions; onVote: (article: Article, vote: 1 | -1) => void; onReset: () => void; onProfile: () => void;
@@ -12,10 +13,13 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
     const [error, setError] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [pageSize, setPageSize] = useState(6);
+    const [topic, setTopic] = useState<Topic | 'all'>('all');
     const [announcement, setAnnouncement] = useState('');
     const weights = topicWeights(reactions);
     const hasReactions = Object.keys(reactions).length > 0;
-    const articles = rankNews(feed?.articles ?? [], interests, reactions, Date.now());
+    const now = Date.now();
+    const filteredArticles = (feed?.articles ?? []).filter(article => topic === 'all' || article.topic === topic);
+    const visibleArticles = rankNews(filteredArticles, interests, reactions, now);
     const degradedSources = feed?.sources.filter(source => source.state !== 'live') ?? [];
     const sourceStatus = { live: 'В эфире', cached: 'Последняя успешная загрузка', snapshot: 'Архивный снимок', unavailable: 'Данных нет' };
 
@@ -40,17 +44,22 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
     }, [attempt]);
 
     function vote(article: Article, value: 1 | -1) {
+        const before = visibleArticles.findIndex(item => item.id === article.id) + 1;
+        const updated = rankNews(filteredArticles, interests, withVote(reactions, article, value), now);
+        const after = updated.findIndex(item => item.id === article.id) + 1;
+        const movement = before === after ? '' :
+            ` Новость ${after < before ? 'поднялась' : 'опустилась'} с ${before} на ${after} место.`;
         const cleared = reactions[article.id]?.vote === value;
+        const change = cleared ? 'Оценка снята.' : `Оценка «${value === 1 ? 'Интересно' : 'Не интересно'}» сохранена.`;
         onVote(article, value);
-        setAnnouncement(cleared ? 'Оценка снята. Порядок ленты пересчитан.' :
-            `Оценка «${value === 1 ? 'Интересно' : 'Не интересно'}» сохранена. Порядок ленты пересчитан.`);
+        setAnnouncement(change + ' Лента пересчитана.' + movement);
     }
 
     return <section className="card news" id="news" aria-labelledby="news-title">
         <div className="card-heading">
             <div className="section-icon sage"><Newspaper size={19} /></div>
             <h2 id="news-title">Новости для вас</h2>
-            <button type="button" className="text-button reload" onClick={() => setAttempt(value => value + 1)}
+            <button type="button" className="text-button reload" onClick={() => { setAnnouncement(''); setAttempt(value => value + 1); }}
                 disabled={pending}><RefreshCw size={15} className={pending ? 'spin' : ''} /><span>Обновить</span></button>
         </div>
         <div className="news-intro">
@@ -71,7 +80,16 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
                 setAnnouncement('Оценки сброшены, веса тем снова равны нулю.');
             }}>Сбросить адаптацию</button>
         </details>
-        <p className="sr-only" aria-live="polite">{announcement}</p>
+        {feed && <div className="news-filters" role="group" aria-label="Фильтр по теме">
+            {(['all', ...topicIds] as const).map(value => {
+                const Icon = value === 'all' ? Newspaper : topicIcons[value];
+                return <button className="topic-toggle" type="button" key={value} aria-pressed={topic === value}
+                    onClick={() => { setTopic(value); setPageSize(6); setAnnouncement(''); }}>
+                    <Icon size={15} />{value === 'all' ? 'Все темы' : topics[value]}
+                </button>;
+            })}
+        </div>}
+        <div className="news-feedback" role="status">{announcement && <p>{announcement}</p>}</div>
 
         {pending && <p className="news-status" role="status"><LoaderCircle size={16} className="spin" /> Загружаем новостные ленты…</p>}
         {error && <p className="news-status warning" role="alert"><CircleAlert size={16} /> Не удалось загрузить ленту. {feed ? 'Показана последняя полученная подборка.' : 'Нажмите «Обновить», чтобы попробовать снова.'}</p>}
@@ -87,28 +105,31 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
                 {source.fetchedAt && <span> · {new Date(source.fetchedAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</span>}
             </li>)}</ul>
         </details>}
-        {!pending && !error && articles.length === 0 && <div className="empty small"><strong>Публикаций пока нет</strong><p>Попробуйте обновить ленту позже.</p></div>}
+        {!pending && !error && visibleArticles.length === 0 && <div className="empty small"><strong>{topic === 'all' ? 'Публикаций пока нет' : 'В этой теме пока нет публикаций'}</strong><p>Попробуйте обновить ленту позже.</p></div>}
 
-        <div className="news-list">{articles.slice(0, pageSize).map(article => <article className="news-item" key={article.id}>
-            <div className="news-meta">
-                <span className={`tag ${topicStyles[article.topic]}`}>{topics[article.topic]}</span>
-                <span>{article.source}</span><span className="meta-dot" aria-hidden="true">·</span>
-                <time dateTime={article.publishedAt}>{new Date(article.published).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
-                {article.lang === 'en' && <span className="news-lang" aria-label="На английском">EN</span>}
-                {article.origin !== 'live' && <span className="news-lang">{article.origin === 'snapshot' ? 'Архив' : 'Кэш'}</span>}
-            </div>
-            <h3 lang={article.lang}><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title} <ArrowUpRight size={15} aria-hidden="true" /></a></h3>
-            <div className="article-actions">
-                <details className="why">
-                    <summary>Почему здесь? <strong>{signed(article.score)}</strong></summary>
-                    <p>Свежесть {signed(article.freshness)} · интерес {signed(article.interest)} · оценки темы {signed(article.adaptation)} · ваша оценка {signed(article.reaction)}</p>
-                </details>
-                <div className="votes">
-                    <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === 1} onClick={() => vote(article, 1)}><ThumbsUp size={15} /> Интересно</button>
-                    <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === -1} onClick={() => vote(article, -1)}><ThumbsDown size={15} /> Не интересно</button>
+        <div className="news-list">{visibleArticles.slice(0, pageSize).map(article => {
+            const Icon = topicIcons[article.topic];
+            return <article className={`news-item ${topicStyles[article.topic]}`} key={article.id}>
+                <div className="news-meta">
+                    <span className={`tag ${topicStyles[article.topic]}`}><Icon size={13} /> {topics[article.topic]}</span>
+                    <span>{article.source}</span><span className="meta-dot" aria-hidden="true">·</span>
+                    <time dateTime={article.publishedAt}>{new Date(article.published).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+                    {article.lang === 'en' && <span className="news-lang" aria-label="На английском">EN</span>}
+                    {article.origin !== 'live' && <span className="news-lang">{article.origin === 'snapshot' ? 'Архив' : 'Кэш'}</span>}
                 </div>
-            </div>
-        </article>)}</div>
-        {articles.length > pageSize && <button type="button" className="button quiet more-news" onClick={() => setPageSize(value => value + 6)}>Показать ещё новости <ArrowDown size={15} /></button>}
+                <h3 lang={article.lang}><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title} <ArrowUpRight size={15} aria-hidden="true" /></a></h3>
+                <div className="article-actions">
+                    <details className="why">
+                        <summary>Почему здесь? <strong>{signed(article.score)}</strong></summary>
+                        <p>Свежесть {signed(article.freshness)} · интерес {signed(article.interest)} · оценки темы {signed(article.adaptation)} · ваша оценка {signed(article.reaction)}</p>
+                    </details>
+                    <div className="votes">
+                        <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === 1} onClick={() => vote(article, 1)}><ThumbsUp size={15} /> Интересно</button>
+                        <button className="vote-button" type="button" aria-pressed={reactions[article.id]?.vote === -1} onClick={() => vote(article, -1)}><ThumbsDown size={15} /> Не интересно</button>
+                    </div>
+                </div>
+            </article>;
+        })}</div>
+        {visibleArticles.length > pageSize && <button type="button" className="button quiet more-news" onClick={() => setPageSize(value => value + 6)}>Показать ещё новости <ArrowDown size={15} /></button>}
     </section>;
 }

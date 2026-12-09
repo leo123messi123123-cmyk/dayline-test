@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Dices, History, Plus, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDown, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Dices, History, Plus, Stars, Sparkles, Sun, X } from 'lucide-react';
 import { asDate, dayKey, formatDay, horoscopeFor, isBirthDateValid, monthGrid, tarot, thoughtFor, weekdayLabels } from './calendar';
 import { topicIds, topics, type Topic } from './news';
 import { type DayActivity, type Habit } from './state';
 
-export function Calendar({ day, today, onSelect }: { day: string; today: string; onSelect: (date: string) => void }) {
+export function Calendar({ day, today, completedByDay, habitCount, onSelect }: {
+    day: string; today: string; completedByDay: Record<string, number>; habitCount: number; onSelect: (date: string) => void;
+}) {
     const [month, setMonth] = useState(() => day.slice(0, 7));
     const date = asDate(month + '-01');
     const year = date.getFullYear();
@@ -33,14 +35,19 @@ export function Calendar({ day, today, onSelect }: { day: string; today: string;
             {monthGrid(year, monthIndex).map(value => value.length !== 10 || value < '1900-01-01' ? <span key={value} /> :
                 <button type="button" key={value}
                     className={['day', value.startsWith(month) ? '' : 'outside', value === today ? 'current' : ''].join(' ')}
-                    aria-label={formatDay(value, { day: 'numeric', month: 'long', year: 'numeric' })}
+                    aria-label={formatDay(value, { day: 'numeric', month: 'long', year: 'numeric' })
+                        + (completedByDay[value] ? `, выполнено привычек: ${completedByDay[value]} из ${habitCount}` : '')}
                     aria-current={value === today ? 'date' : undefined}
                     aria-pressed={value === day} onClick={() => select(value)}>
                     {Number(value.slice(8))}
+                    {completedByDay[value] > 0 && <span className={completedByDay[value] === habitCount ? 'day-mark all' : 'day-mark'} />}
                 </button>)}
         </div>
+        {habitCount > 0 && <div className="calendar-legend"><span><i /> Есть отметки</span><span><i /> Выполнены все</span></div>}
     </section>;
 }
+
+const starterHabits = ['Читать 15 минут', 'Выйти на прогулку', 'Записать планы на завтра'];
 
 export function Habits({ habits, day, onAdd, onToggle }: {
     habits: Habit[]; day: string; onAdd: (name: string) => void; onToggle: (id: string) => void;
@@ -74,18 +81,23 @@ export function Habits({ habits, day, onAdd, onToggle }: {
             <h2 id="habits-title">Привычки</h2>
             <span className="section-date">{formatDay(day, { day: 'numeric', month: 'long' })}</span>
         </div>
-        <div className="habit-progress">
-            <div><span>Выполнено</span><strong aria-live="polite">{completed} из {habits.length}</strong></div>
+        {habits.length > 0 && <div className="habit-progress">
+            <div><span>{percent === 100 ? 'Все привычки выполнены' : 'Выполнено'}</span><strong aria-live="polite">{completed} из {habits.length}</strong></div>
             <progress aria-label="Выполнено привычек за выбранный день" max={100} value={percent} />
-        </div>
+        </div>}
         <div className="habit-list">
             {habits.length ? habits.map(habit => <label className="habit" key={habit.id}>
                 <input type="checkbox" checked={Boolean(habit.days[day])} onChange={() => onToggle(habit.id)} />
                 <span className="checkbox-mark"><Check size={13} strokeWidth={3} /></span>
                 <span>{habit.name}</span>
             </label>) : <div className="empty small">
-                <strong>С чего начнём?</strong>
-                <p>Добавьте первую привычку и отмечайте её в календаре.</p>
+                <strong>Добавьте первую привычку</strong>
+                <p>Выберите готовую или напишите свою.</p>
+                <div className="habit-starters">{starterHabits.map(habit =>
+                    <button className="button quiet" type="button" key={habit} onClick={() => {
+                        onAdd(habit);
+                        setError('');
+                    }}><Plus size={14} /> {habit}</button>)}</div>
             </div>}
         </div>
         <form className="habit-form" onSubmit={add}>
@@ -116,41 +128,45 @@ export function Habits({ habits, day, onAdd, onToggle }: {
     </section>;
 }
 
+const diceFaces = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
+
 export function Play({ day, sign, activity, onProfile, onDraw, onRoll }: {
     day: string; sign?: string; activity: DayActivity; onProfile: () => void; onDraw: () => void; onRoll: () => void;
 }) {
+    const [rollCount, setRollCount] = useState(0);
     const [openDay, setOpenDay] = useState<string | null>(null);
+    const Die = activity.die ? diceFaces[activity.die - 1] : Dices;
     const card = activity.card === undefined ? undefined : tarot[activity.card];
 
     return <section className="play card" id="play" aria-labelledby="play-title">
         <div className="card-heading">
             <div className="section-icon violet"><Sparkles size={18} /></div>
             <h2 id="play-title">Пауза для себя</h2>
-            <span className="play-label">Развлекательный раздел</span>
+            <span className="play-label">Для развлечения</span>
         </div>
         <figure className="thought">
             <div><Sun size={16} /> Установка дня</div>
             <blockquote>«{thoughtFor(day)}»</blockquote>
         </figure>
         <div className="play-grid">
-            <section className="play-cell">
-                <Sparkles size={17} /><h3>Гороскоп</h3>
+            <section className="play-cell horoscope">
+                <span className="play-visual" aria-hidden="true"><Stars size={28} strokeWidth={1.5} /></span><h3>Гороскоп</h3>
                 <p>{sign ?? 'Укажите дату рождения'}</p>
                 {sign ? <button className="button quiet" aria-expanded={openDay === day}
                     onClick={() => setOpenDay(openDay === day ? null : day)}>{openDay === day ? 'Свернуть' : 'Открыть'}</button>
                     : <button className="button quiet" onClick={onProfile}>Настроить профиль</button>}
                 {sign && openDay === day && <p className="play-result">{horoscopeFor(day, sign)}</p>}
             </section>
-            <section className="play-cell">
-                <span className="tarot-icon" aria-hidden="true">✧</span><h3>Карта Таро</h3>
+            <section className="play-cell tarot">
+                <span className={card ? "play-visual tarot-visual revealed" : "play-visual tarot-visual"} aria-hidden="true"><Sparkles size={25} strokeWidth={1.5} /></span><h3>Карта Таро</h3>
                 <p>Одна карта на день</p>
                 <button className="button quiet" onClick={onDraw} disabled={Boolean(card)}>{card ? 'Карта вытянута' : 'Вытянуть карту'}</button>
                 <div aria-live="polite">{card && <p className="play-result"><strong>{card.name}</strong><br />{card.meaning}</p>}</div>
             </section>
-            <section className="play-cell">
-                <Dices size={17} /><h3>Кубик</h3>
+            <section className="play-cell dies">
+                <span className="play-visual die-visual" aria-hidden="true"><Die key={rollCount} className={rollCount > 0 && activity.die ? "die-rolled" : undefined} size={29} strokeWidth={1.6} /></span><h3>Кубик</h3>
                 <p>Бросайте сколько угодно</p>
-                <button className="button quiet" onClick={onRoll}>{activity.die ? 'Бросить снова' : 'Бросить кубик'}</button>
+                <button className="button quiet" onClick={() => { setRollCount(value => value + 1); onRoll(); }}>{activity.die ? 'Бросить снова' : 'Бросить кубик'}</button>
                 <div aria-live="polite">{activity.die && <p className="play-result">Выпало <strong>{activity.die}</strong> из 6</p>}</div>
             </section>
         </div>

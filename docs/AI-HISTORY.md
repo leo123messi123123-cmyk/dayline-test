@@ -56,3 +56,19 @@
 ## 3. Итоги работы
 
 AI помог собрать Laravel и React, спроектировать интерфейс, реализовать RSS, календарь, профиль, привычки и сортировку. Решение проверялось тестами PHP и TypeScript, а также запуском приложения в Chromium. Во время проверки обнаружилось, что повторный элемент RSS с тем же адресом заменял исходный заголовок. После исправления для такого адреса сохраняется первый элемент источника. Отдельно проверены потеря соединения с одним RSS и раздельное сохранение отметок привычек по дням.
+
+## 4. Обновление интерфейса
+
+Пользователь:
+
+> Давай улучшим интерфейс и сделаем более красивым, интерактивным, добавим красивые картинки если нужно
+
+Ответ инструмента по ходу работы:
+
+> В верхнем блоке появилась фотография с ежедневником, а в календаре теперь видны дни с выполненными привычками. Добавил фильтры по темам и сообщение о том, как оценка изменила место новости в ленте. Сейчас проверяю эти действия и мобильную вёрстку.
+
+Для главного экрана использовано оригинальное сгенерированное изображение. В репозитории лежит оптимизированный WebP по пути `public/images/morning-planner.webp`. Изображение служит оформлением кабинета и не иллюстрирует отдельные новости.
+
+Запрос к встроенному инструменту генерации изображений:
+
+> Create an original photorealistic editorial photograph for the hero of a Russian daily planner web application. Wide landscape crop 3:2. Moody cozy morning workspace, beautifully arranged still life on dark moss green desktop with an open cream paper planner with blank pages, an unmarked olive ceramic coffee mug, a pen, and subtle leafy shadow. Warm golden early light, beautiful realistic texture, deep forest green and beige palette. Composition concentrates objects on middle right and has dark left edge, still clearly legible when clipped to a square. Quiet, sophisticated natural lifestyle editorial photography. No text, letters, logos, people or watermarks.

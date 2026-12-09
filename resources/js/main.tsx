@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownRight, CalendarDays, CircleCheck, House, Newspaper, Settings2, Sparkles, Sun, UserRound } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, CalendarDays, CircleCheck, House, Newspaper, Settings2, Sparkles, Sun, UserRound } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import '../css/app.css';
 import { Calendar, Habits, Play, Profile } from './Dashboard';
 import { NewsPanel } from './NewsPanel';
 import { dayKey, formatDay, profileDetails, tarot } from './calendar';
-import { type Article, type Topic } from './news';
+import { withVote, type Article, type Topic } from './news';
 import { readState, storageKey, toggleHabit } from './state';
 
 const navigation = [
@@ -26,6 +26,10 @@ function App() {
     const day = state.selectedDay;
     const details = profileDetails(state.birthDate, today);
     const openProfile = () => setProfileOpen(true);
+    const completedByDay: Record<string, number> = {};
+    for (const habit of state.habits) {
+        for (const date of Object.keys(habit.days)) completedByDay[date] = (completedByDay[date] ?? 0) + 1;
+    }
 
     useEffect(() => {
         const timer = window.setInterval(() => setToday(dayKey(new Date())), 30_000);
@@ -49,12 +53,7 @@ function App() {
     }
 
     function vote(article: Article, value: 1 | -1) {
-        setState(current => {
-            const reactions = { ...current.reactions };
-            if (reactions[article.id]?.vote === value) delete reactions[article.id];
-            else reactions[article.id] = { vote: value, topic: article.topic, title: article.title };
-            return { ...current, reactions };
-        });
+        setState(current => ({ ...current, reactions: withVote(current.reactions, article, value) }));
     }
 
     function draw() {
@@ -91,21 +90,17 @@ function App() {
             {storageError && <p className="news-status warning" role="alert">Браузер заблокировал сохранение. Изменения могут исчезнуть после перезагрузки.</p>}
             <section className="hero" aria-labelledby="main-title">
                 <div className="hero-copy">
-                    <div className="hero-kicker"><span /> Личный кабинет</div>
                     <h1 id="main-title">Ваш день<br />в одном месте</h1>
-                    <p>Отмечайте привычки, находите время для себя и читайте новости по интересам.</p>
-                    <a href="#calendar" className="hero-link">К календарю <ArrowDownRight size={16} /></a>
+                    <p>Привычки, время для себя и новости по вашим интересам.</p>
+                    <div className="hero-actions">
+                        <a href="#calendar" className="hero-link">К календарю <ArrowDownRight size={17} /></a>
+                        <a href="#news" className="hero-link secondary">К новостям <ArrowUpRight size={16} /></a>
+                    </div>
                 </div>
-                <div className="hero-art" aria-hidden="true">
-                    <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
-                    <div className="orbit orbit-three"></div><div className="orbit orbit-four"></div>
-                    <div className="hero-sun"><Sun strokeWidth={0.9} /></div>
-                    <i className="orbit-star one">✦</i><i className="orbit-star two">✦</i><i className="orbit-star three">✧</i>
-                    <span className="orbit-dot"></span>
-                </div>
+                <img className="hero-photo" src="/images/morning-planner.webp" alt="" fetchPriority="high" />
             </section>
             <div className="day-layout">
-                <Calendar day={day} today={today} onSelect={selectedDay => setState(current => ({ ...current, selectedDay }))} />
+                <Calendar day={day} today={today} completedByDay={completedByDay} habitCount={state.habits.length} onSelect={selectedDay => setState(current => ({ ...current, selectedDay }))} />
                 <Habits habits={state.habits} day={day} onAdd={name => {
                     const habit = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name, days: {} };
                     setState(current => ({ ...current, habits: [...current.habits, habit] }));

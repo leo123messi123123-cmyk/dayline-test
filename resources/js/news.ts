@@ -30,6 +30,13 @@ export type Feed = {
 
 export const scoring = { interest: 6, vote: 8, topicVote: 2, maxTopic: 6 } as const;
 
+export function withVote(reactions: Reactions, article: Article, vote: Reaction['vote']): Reactions {
+    const next = { ...reactions };
+    if (next[article.id]?.vote === vote) delete next[article.id];
+    else next[article.id] = { vote, topic: article.topic, title: article.title };
+    return next;
+}
+
 export function topicWeights(reactions: Reactions): Record<Topic, number> {
     const weights = { tech: 0, science: 0, nature: 0, culture: 0, sport: 0 };
     for (const { vote, topic } of Object.values(reactions)) weights[topic] += vote * scoring.topicVote;
