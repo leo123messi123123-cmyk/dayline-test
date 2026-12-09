@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, History, Plus, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, History, Plus, Sparkles, Sun, X } from 'lucide-react';
 import { asDate, dayKey, formatDay, horoscopeFor, isBirthDateValid, monthGrid, tarot, thoughtFor, weekdayLabels } from './calendar';
 import { topicIds, topics, type Topic } from './news';
+import { DiceStage, TarotReveal } from './PlayEffects';
 import { type DayActivity, type Habit } from './state';
 
 export function Calendar({ day, today, completedByDay, habitCount, onSelect }: {
@@ -128,14 +129,12 @@ export function Habits({ habits, day, onAdd, onToggle }: {
     </section>;
 }
 
-const diceFaces = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
-
 export function Play({ day, sign, activity, onProfile, onDraw, onRoll }: {
     day: string; sign?: string; activity: DayActivity; onProfile: () => void; onDraw: () => void; onRoll: () => void;
 }) {
-    const [rollCount, setRollCount] = useState(0);
+    const [roll, setRoll] = useState({ day: '', count: 0 });
+    const [revealDay, setRevealDay] = useState<string | null>(null);
     const [openDay, setOpenDay] = useState<string | null>(null);
-    const Die = activity.die ? diceFaces[activity.die - 1] : null;
     const card = activity.card === undefined ? undefined : tarot[activity.card];
     const horoscopeOpen = Boolean(sign && openDay === day);
 
@@ -169,22 +168,27 @@ export function Play({ day, sign, activity, onProfile, onDraw, onRoll }: {
                 <div className="play-body">
                     <h3>Карта дня</h3>
                     <p>Одна карта Таро и вопрос для размышления.</p>
-                    {!card && <div className="play-action"><button className="button experience-button" onClick={onDraw}>Вытянуть карту <ArrowRight size={16} /></button></div>}
-                    <div aria-live="polite">{card && <div className="play-result tarot-result"><strong><Sparkles size={15} />{card.name}</strong><p>{card.meaning}</p></div>}</div>
+                    {card && <p className="revealed-name"><Sparkles size={15} />{card.name}</p>}
+                    <div className="play-action"><button className="button experience-button" onClick={() => {
+                        if (!card) onDraw();
+                        setRevealDay(day);
+                    }}>{card ? 'Посмотреть карту' : 'Вытянуть карту'} <ArrowRight size={16} /></button></div>
                 </div>
+                {revealDay === day && activity.card !== undefined && card &&
+                    <TarotReveal cardIndex={activity.card} day={day} onClose={() => setRevealDay(null)} />}
             </section>
             <section className="play-cell dies">
-                <img className="play-cover" src="/images/play-dice.webp" alt="" loading="lazy" decoding="async" />
+                <DiceStage value={activity.die} roll={roll.day === day ? roll.count : 0} />
                 <div className="play-body">
                     <h3>Бросок кубика</h3>
                     <p>Случайное число от одного до шести.</p>
-                    <div className="play-action"><button className="button experience-button" onClick={() => { setRollCount(value => value + 1); onRoll(); }}>
-                        {Die ? 'Бросить снова' : 'Бросить кубик'} <ArrowRight size={16} />
-                    </button></div>
-                    <div aria-live="polite">{Die && <div className="play-result dice-result">
-                        <Die key={rollCount} className={rollCount > 0 ? 'die-rolled' : undefined} size={29} strokeWidth={1.6} aria-hidden="true" />
-                        <strong>Выпало {activity.die} из 6</strong>
-                    </div>}</div>
+                    <div aria-live="polite">
+                        {activity.die && <p className="dice-result">Выпало <strong>{activity.die}</strong> из 6</p>}
+                    </div>
+                    <div className="play-action"><button className="button experience-button" onClick={() => {
+                        setRoll(current => ({ day, count: current.count + 1 }));
+                        onRoll();
+                    }}>{activity.die ? 'Бросить снова' : 'Бросить кубик'} <ArrowRight size={16} /></button></div>
                 </div>
             </section>
         </div>

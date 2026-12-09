@@ -2,39 +2,25 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CircleAlert, Cpu, Dumbbell, FlaskConical, Leaf, LoaderCircle, Newspaper, Palette, RefreshCw, SlidersHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { rankNews, signed, topicIds, topics, topicWeights, withVote, type Article, type Feed, type Reactions, type Topic } from './news';
 
+import { selectNewsCovers, type NewsCover } from './newsCovers';
+
 const topicStyles = { tech: 'tech', science: 'violet', nature: 'sage', culture: 'gold', sport: 'rose' };
 const topicIcons = { tech: Cpu, science: FlaskConical, nature: Leaf, culture: Palette, sport: Dumbbell };
 
-const coverSubjects = {
-    science: [
-        ['health', /анестез|гипоксем|медицин|диабет|заболев|терапи|здоров|болезн|больн|пластик|препарат|карди|сердеч|\bhealth\b|\bclinical\b/iu],
-        ['space', /космос|астроном|экзопланет|галактик|телескоп|\bnasa\b|\bspace\b/iu],
-        ['biology', /биолог|микроб|эволюц|геном|клетк|растени|\bbiology\b/iu],
-        ['physics', /физик|электрон|частиц|квант|плазм|\bphysics\b/iu],
-    ],
-    tech: [
-        ['ai', /нейросет|машинн.{0,3} обучени|искусственн.{0,4} интеллект|\bai\b|\bgpt\b|(?:^|[^а-яё])ии(?:$|[^а-яё])/iu],
-        ['software', /программ|код[аеуы ]|софт|разработ|редактор|релиз|платформ|браузер|\blinux\b|\bsoftware\b/iu],
-    ],
-} as const;
-
-function coverSubject(article: Article): string {
-    if (article.topic === 'science' || article.topic === 'tech') {
-        return coverSubjects[article.topic].find(([, pattern]) => pattern.test(article.title))?.[0] ?? article.topic;
-    }
-    return article.topic;
-}
-
-function ArticleCover({ article, priority }: { article: Article; priority: boolean }) {
+function ArticleCover({ article, cover, priority }: { article: Article; cover: NewsCover; priority: boolean }) {
     const [imageStatus, setImageStatus] = useState<'pending' | 'loaded' | 'failed'>('pending');
     const loading = priority ? 'eager' : 'lazy';
+    const Icon = topicIcons[article.topic];
+    const publisherLoaded = imageStatus === 'loaded';
+    const hasArt = publisherLoaded || Boolean(cover.illustration);
 
-    return <figure className="news-cover">
-        <img src={`/images/news-${coverSubject(article)}.webp`} alt="" loading={loading} decoding="async" />
-        {article.imageUrl && imageStatus !== 'failed' && <img className={`publisher-image ${imageStatus}`} src={article.imageUrl}
+    return <figure className={`news-cover ${hasArt ? '' : 'topic-banner'} ${topicStyles[article.topic]}`}>
+        {cover.illustration && !publisherLoaded && <img src={`/images/news-${cover.illustration}.webp`} alt="" loading={loading} decoding="async" />}
+        {!hasArt && <div className="topic-banner-content" aria-hidden="true"><Icon strokeWidth={1.15} /></div>}
+        {cover.imageUrl && imageStatus !== 'failed' && <img className={`publisher-image ${imageStatus}`} src={cover.imageUrl}
             alt="" loading={loading} decoding="async" referrerPolicy="no-referrer"
             onLoad={() => setImageStatus('loaded')} onError={() => setImageStatus('failed')} />}
-        <figcaption>{imageStatus === 'loaded' ? `Изображение · ${article.source}` : 'Иллюстрация темы'}</figcaption>
+        {hasArt && <figcaption>{publisherLoaded ? `Изображение · ${article.source}` : 'Иллюстрация темы'}</figcaption>}
     </figure>;
 }
 
@@ -53,6 +39,8 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
     const now = Date.now();
     const filteredArticles = (feed?.articles ?? []).filter(article => topic === 'all' || article.topic === topic);
     const visibleArticles = rankNews(filteredArticles, interests, reactions, now);
+    const displayedArticles = visibleArticles.slice(0, pageSize);
+    const covers = selectNewsCovers(displayedArticles);
     const degradedSources = feed?.sources.filter(source => source.state !== 'live') ?? [];
     const sourceStatus = { live: 'В эфире', cached: 'Последняя успешная загрузка', snapshot: 'Архивный снимок', unavailable: 'Данных нет' };
 
@@ -140,10 +128,10 @@ export function NewsPanel({ interests, reactions, onVote, onReset, onProfile }: 
         </details>}
         {!pending && !error && visibleArticles.length === 0 && <div className="empty small"><strong>{topic === 'all' ? 'Публикаций пока нет' : 'В этой теме пока нет публикаций'}</strong><p>Попробуйте обновить ленту позже.</p></div>}
 
-        <div className="news-list">{visibleArticles.slice(0, pageSize).map((article, index) => {
+        <div className="news-list">{displayedArticles.map((article, index) => {
             const Icon = topicIcons[article.topic];
             return <article className="news-item" key={article.id}>
-                <ArticleCover key={article.imageUrl ?? article.id} article={article} priority={index === 0} />
+                <ArticleCover key={covers[index].imageUrl ?? article.id} article={article} cover={covers[index]} priority={index === 0} />
                 <div className="news-body">
                     <div className="news-meta">
                         <span className={`tag ${topicStyles[article.topic]}`}><Icon size={13} /> {topics[article.topic]}</span>

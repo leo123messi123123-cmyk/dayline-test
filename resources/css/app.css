@@ -196,12 +196,76 @@ details[open] > summary .summary-arrow { rotate: 180deg; }
 }
 .play-result strong { display: flex; align-items: center; gap: 6px; }
 .play-result p { margin-top: 3px; }
-.tarot-result { animation: reveal .32s ease-out both; }
-.dice-result { display: flex; align-items: center; gap: 8px; }
-.die-rolled { animation: roll .32s ease-out both; }
-@keyframes reveal { from { transform: perspective(350px) rotateY(-27deg); opacity: .3; } }
-@keyframes roll { from { transform: rotate(-35deg) scale(.65); opacity: .4; } }
+.play-body > p.revealed-name { display: flex; align-items: center; gap: 7px; color: var(--play-color); font-weight: 850; }
+.dice-result { display: flex; align-items: baseline; gap: 6px; margin: -4px 0 9px; color: #355446; font-size: 13px; font-weight: 700; }
+.dice-result strong { color: #173a28; font-size: 25px; line-height: 1.15; }
 @keyframes appear { from { transform: translateY(3px); opacity: .3; } }
+
+.dice-stage {
+    --die-size: clamp(62px, 7vw, 94px);
+    display: grid; place-items: center; position: relative; isolation: isolate; overflow: hidden;
+    width: 100%; aspect-ratio: 1.95; color: #f9f1d8; background:
+        radial-gradient(ellipse at 63% 24%, #6d7750 0, transparent 56%),
+        linear-gradient(135deg, #17352b, #254a37 64%, #193229);
+}
+.dice-stage::before, .dice-stage::after { content: ''; position: absolute; z-index: -1; }
+.dice-stage::before { width: 78%; height: 45%; bottom: 4%; border: 1px solid #c5cb9144; border-radius: 50%; box-shadow: 0 0 0 13px #dce8b80c; }
+.dice-stage::after { bottom: 15%; width: 44%; height: 16%; border-radius: 50%; background: #101d17; filter: blur(11px); opacity: .64; }
+.die-camera { display: grid; place-items: center; margin-bottom: 5%; perspective: 470px; }
+.die-tilt { transform: rotateX(-20deg) rotateY(-27deg); }
+.die-tilt, .die-object { width: var(--die-size); height: var(--die-size); transform-style: preserve-3d; }
+.die-object { transform: rotateX(var(--turn-x)) rotateY(var(--turn-y)); }
+.die-object.rolling { animation: die-roll .65s cubic-bezier(.2,.7,.25,1) both; }
+.die-face {
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); align-items: center; justify-items: center;
+    position: absolute; inset: 0; padding: 11%; border: 1px solid #9a8050; border-radius: 13%;
+    background: linear-gradient(135deg, #f8edcc, #ceb37d);
+    box-shadow: inset 0 0 0 2px #fff3cc90, inset 0 -7px 12px #785a252b;
+    backface-visibility: hidden;
+}
+.die-face i { width: 71%; aspect-ratio: 1; background: #202c24; border-radius: 50%; box-shadow: inset 0 2px 2px #000b, 0 1px 0 #fff8dfc9; }
+.side-1 { transform: translateZ(calc(var(--die-size) / 2)); }
+.side-2 { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
+.side-3 { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); }
+.side-4 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.side-5 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.side-6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
+.die-object[data-face="1"] .side-1, .die-object[data-face="2"] .side-2, .die-object[data-face="3"] .side-3,
+.die-object[data-face="4"] .side-4, .die-object[data-face="5"] .side-5, .die-object[data-face="6"] .side-6 {
+    background: linear-gradient(145deg, #fff8e0, #efdcaa);
+}
+@keyframes die-roll {
+    from { transform: translateY(-18px) rotateX(calc(var(--turn-x) + 360deg)) rotateY(calc(var(--turn-y) - 720deg)); }
+    78% { transform: translateY(3px) rotateX(calc(var(--turn-x) + 9deg)) rotateY(var(--turn-y)); }
+}
+
+.tarot-dialog {
+    width: min(660px, calc(100% - 24px)); max-height: calc(100dvh - 26px); overscroll-behavior: contain;
+    padding: clamp(19px, 4vw, 31px); border-radius: 23px; border: 1px solid #bd9861; color: #fcf0dc;
+    background: radial-gradient(ellipse at 28% 42%, #75415e 0, transparent 60%), #271b30;
+    box-shadow: 0 24px 70px #100b15bd, inset 0 0 0 5px #f8d18016;
+}
+.tarot-dialog::backdrop { background: #171b1bc9; }
+.tarot-dialog button:focus-visible { outline-color: #f6d79a; }
+.tarot-close { position: absolute; top: 13px; right: 13px; color: #fbedd1; background: #39283d; border-color: #957092; z-index: 1; }
+.tarot-close:hover { background: #513350; }
+.tarot-ceremony {
+    display: grid; align-items: center; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: clamp(16px, 3vw, 34px);
+}
+.tarot-portrait {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block;
+    border-radius: 13px; border: 2px solid #d5af75; box-shadow: 0 0 24px #d7a65a68, 0 15px 32px #160c20a3;
+    transform-origin: center; animation: tarot-reveal .72s cubic-bezier(.22,.75,.22,1) both;
+}
+.tarot-copy { animation: tarot-text .48s .15s ease-out both; }
+.tarot-copy > p:not(.tarot-date) { margin-top: 12px; color: #f0dfeb; font-size: 15px; }
+.tarot-date { display: flex; align-items: center; gap: 7px; color: #f2ce98; font-size: 12px; font-weight: 800; }
+.tarot-copy h3 { margin-top: 9px; font-size: clamp(25px, 4.5vw, 45px); letter-spacing: -.05em; line-height: 1.05; }
+.tarot-done { margin-top: 18px; min-height: 39px; color: #362130; background: #f1d2a4; }
+.tarot-done:hover { background: #ffe6bc; }
+@keyframes tarot-reveal { from { transform: perspective(580px) rotateY(-78deg) scale(.86); opacity: .15; } }
+@keyframes tarot-text { from { transform: translateY(8px); opacity: .1; } }
 
 .news { margin-top: 20px; }
 .news-intro { justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
@@ -224,6 +288,21 @@ details[open] > summary .summary-arrow { rotate: 180deg; }
 .news-item:first-child .news-cover { min-height: 212px; height: 100%; aspect-ratio: auto; border-radius: 14px 0 0 14px; }
 .news-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .news-cover .publisher-image.pending { opacity: 0; }
+.news-cover.topic-banner {
+    display: grid; place-items: center;
+    background: radial-gradient(ellipse at 68% 12%, #fffd, transparent 70%),
+        repeating-linear-gradient(123deg, transparent 0 18px, #fff5 18px 19px, transparent 19px 36px),
+        var(--cover-tone, #e1ece0);
+}
+.news-cover.topic-banner.tech { --cover-tone: #dae9ee; }
+.news-cover.topic-banner.violet { --cover-tone: #e8def3; }
+.news-cover.topic-banner.gold { --cover-tone: #eee2c9; }
+.news-cover.topic-banner.rose { --cover-tone: #eedfd9; }
+.topic-banner-content {
+    display: grid; place-items: center; width: clamp(52px, 7vw, 81px); aspect-ratio: 1;
+    border-radius: 50%; border: 1px solid #fff9; background: #fff5; box-shadow: 0 3px 20px #0000000e;
+}
+.topic-banner-content svg { width: 49%; height: auto; }
 .news-cover figcaption {
     position: absolute; bottom: 8px; right: 8px; max-width: calc(100% - 16px); color: #fff;
     background: #17241eee; border-radius: 5px; padding: 3px 6px; font-size: 10px; line-height: 1.35;
@@ -298,7 +377,11 @@ details[open] > summary .summary-arrow { rotate: 180deg; }
     .day { min-height: 37px; }
     .play-grid { grid-template-columns: minmax(0, 1fr); }
     .thought { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .play-cover { aspect-ratio: 2.4; }
+    .play-cover, .dice-stage { aspect-ratio: 2.4; }
+    .dice-stage { --die-size: clamp(59px, 17vw, 77px); }
+    .tarot-ceremony { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    .tarot-portrait { width: min(48vw, 175px); margin: 0 auto; }
+    .tarot-date { justify-content: center; }
     .play-body { padding: 13px; }
     .news-item:first-child { display: flex; }
     .news-item:first-child .news-cover { min-height: 135px; height: auto; aspect-ratio: 2.3; border-radius: 14px 14px 0 0; }
@@ -309,4 +392,4 @@ details[open] > summary .summary-arrow { rotate: 180deg; }
     .votes { justify-content: flex-start; }
     .vote-button { min-height: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { :is(.spin, .die-rolled, .tarot-result, .play-result) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.spin, .die-object.rolling, .tarot-portrait, .tarot-copy, .play-result) { animation: none; } }

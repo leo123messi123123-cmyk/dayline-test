@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rankNews, topicWeights, type Article, type Reaction, type Reactions, type Topic } from '../../resources/js/news';
+import { selectNewsCovers } from '../../resources/js/newsCovers';
 
 function article(id: string, topic: Topic, publishedAt: string): Article {
     return { id, title: id, url: 'https://example.com/' + id, topic, publishedAt, origin: 'live', lang: 'ru', source: 'Test' };
@@ -33,4 +34,22 @@ test('topic votes are capped after aggregation and can cancel', () => {
     assert.deepEqual(topicWeights(ledger), { tech: 0, science: 0, nature: 6, culture: 0, sport: 0 });
     assert.equal(topicWeights({ a: negative, b: negative, c: negative, d: negative }).nature, -6);
     assert.equal(topicWeights({ a: positive, b: negative }).nature, 0);
+});
+
+test('sports covers match the discipline and a fallback illustration appears only once', () => {
+    const sports = ['A marathon training plan', 'Footballers return to training', 'Wimbledon round-up', 'A second marathon result', 'A rugby match'];
+    const entries = sports.map((title, index) => ({ ...article(String(index), 'sport', ''), title }));
+    assert.deepEqual(selectNewsCovers(entries).map(cover => cover.illustration), ['sport', 'football', 'tennis', undefined, 'rugby']);
+});
+
+test('photo URL variants and generic illustrations do not repeat in the visible list', () => {
+    const articles = [1, 2, 3].map(id => ({
+        ...article(String(id), 'nature', ''),
+        imageUrl: 'https://i.guim.co.uk/img/example.jpg?width=' + id,
+    }));
+    assert.deepEqual(selectNewsCovers(articles), [
+        { imageUrl: articles[0].imageUrl, illustration: 'nature' },
+        {},
+        {},
+    ]);
 });
